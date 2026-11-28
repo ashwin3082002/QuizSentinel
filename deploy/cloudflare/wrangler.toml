@@ -1,0 +1,10 @@
+name = "quizsentinel-api"
+main = "worker.ts"
+compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+QS_PROVIDER_PROFILE = "postgres"

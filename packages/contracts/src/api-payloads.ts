@@ -31,7 +31,14 @@ import {
   SebConfigTemplateSchema,
   SecurityPolicyConfigSchema,
 } from './entities.js';
-import { MembershipStatusSchema, OrgStatusSchema, PlanTierSchema, RoleKeySchema } from './roles.js';
+import {
+  AnyRoleKeySchema,
+  CustomRoleKeySchema,
+  MembershipStatusSchema,
+  OrgStatusSchema,
+  PermissionGrantSchema,
+  PlanTierSchema,
+} from './roles.js';
 
 // --- Auth & Profile ---
 export const RegisterRequestSchema = z
@@ -73,7 +80,7 @@ export const AuthSessionResponseSchema = z
         .object({
           org_id: UuidSchema,
           org_slug: SlugSchema,
-          role_key: RoleKeySchema,
+          role_key: AnyRoleKeySchema,
         })
         .strict(),
     ),
@@ -125,6 +132,11 @@ export const UpdateOrgRequestSchema = z
   .strict();
 export type UpdateOrgRequest = z.infer<typeof UpdateOrgRequestSchema>;
 
+export const OrgAssignableRoleKeySchema = AnyRoleKeySchema.refine(
+  (val) => val !== 'PLATFORM_SUPER_ADMIN',
+  'PLATFORM_SUPER_ADMIN cannot be assigned at organization scope',
+);
+
 export const InviteMembersRequestSchema = z
   .object({
     invitations: z
@@ -132,7 +144,7 @@ export const InviteMembersRequestSchema = z
         z
           .object({
             email: z.string().email().max(320),
-            role_key: RoleKeySchema.exclude(['PLATFORM_SUPER_ADMIN']),
+            role_key: OrgAssignableRoleKeySchema,
           })
           .strict(),
       )
@@ -143,10 +155,38 @@ export const InviteMembersRequestSchema = z
 
 export const UpdateMemberRoleRequestSchema = z
   .object({
-    role_key: RoleKeySchema.exclude(['PLATFORM_SUPER_ADMIN']).optional(),
+    role_key: OrgAssignableRoleKeySchema.optional(),
     membership_status: MembershipStatusSchema.optional(),
   })
   .strict();
+
+export const CreateCustomRoleRequestSchema = z
+  .object({
+    role_key: CustomRoleKeySchema,
+    display_name: z.string().min(1).max(100),
+    description: z.string().max(255).default(''),
+    permissions: z.array(PermissionGrantSchema).min(1).max(200),
+  })
+  .strict();
+export type CreateCustomRoleRequest = z.infer<typeof CreateCustomRoleRequestSchema>;
+
+export const UpdateCustomRoleRequestSchema = z
+  .object({
+    display_name: z.string().min(1).max(100).optional(),
+    description: z.string().max(255).optional(),
+    permissions: z.array(PermissionGrantSchema).min(1).max(200).optional(),
+  })
+  .strict();
+export type UpdateCustomRoleRequest = z.infer<typeof UpdateCustomRoleRequestSchema>;
+
+export const CloneRoleRequestSchema = z
+  .object({
+    role_key: CustomRoleKeySchema,
+    display_name: z.string().min(1).max(100),
+    description: z.string().max(255).optional(),
+  })
+  .strict();
+export type CloneRoleRequest = z.infer<typeof CloneRoleRequestSchema>;
 
 // --- Question Bank ---
 export const CreateCategoryRequestSchema = z

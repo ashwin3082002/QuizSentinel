@@ -1,5 +1,6 @@
 import type {
   AnswerEntity,
+  AnyRoleKey,
   AssessmentEntity,
   AssessmentQuestionEntity,
   AssessmentSectionEntity,
@@ -11,12 +12,13 @@ import type {
   OrganizationEntity,
   OrganizationMembershipEntity,
   PaginationQuery,
+  PermissionGrant,
   ProctoringEventEntity,
   QuestionCategoryEntity,
   QuestionEntity,
   QuestionVersionEntity,
   ResultEntity,
-  RoleKey,
+  RoleEntity,
   SebSessionDataEntity,
   SubmissionEntity,
   UserEntity,
@@ -25,7 +27,8 @@ import type {
 export interface TenantContextView {
   readonly orgId: string;
   readonly actorUserId: string;
-  readonly roles: readonly RoleKey[];
+  readonly roles: readonly AnyRoleKey[];
+  readonly customPermissions?: readonly PermissionGrant[];
   readonly sessionId: string;
   readonly sessionEpoch: number;
   readonly traceId: string;
@@ -225,4 +228,14 @@ export interface NotificationRepositoryPort {
     recipientUserId: string,
     query: PaginationQuery,
   ): Promise<CursorPage<NotificationEntity>>;
+}
+
+export interface RoleRepositoryPort {
+  listRolesByOrg(ctx: TenantContextView): Promise<readonly RoleEntity[]>;
+  findById(ctx: TenantContextView, roleId: string): Promise<RoleEntity | null>;
+  findByKey(ctx: TenantContextView, roleKey: string): Promise<RoleEntity | null>;
+  createCustomRole(ctx: TenantContextView, role: RoleEntity): Promise<RoleEntity>;
+  updateCustomRole(ctx: TenantContextView, role: RoleEntity): Promise<RoleEntity>;
+  deleteCustomRole(ctx: TenantContextView, roleId: string): Promise<void>;
+  countMembersAssignedToRole(ctx: TenantContextView, roleId: string): Promise<number>;
 }

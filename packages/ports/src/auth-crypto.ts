@@ -1,4 +1,4 @@
-import type { RoleKey } from '@quizsentinel/contracts';
+import type { AnyRoleKey } from '@quizsentinel/contracts';
 
 export interface PasswordHasherPort {
   hash(plainPassword: string): Promise<string>;
@@ -9,7 +9,7 @@ export interface SessionRecord {
   readonly sessionId: string;
   readonly userId: string;
   readonly activeOrgId: string | null;
-  readonly roles: readonly RoleKey[];
+  readonly roles: readonly AnyRoleKey[];
   readonly sessionEpoch: number;
   readonly mfaVerified: boolean;
   readonly expiresAtMs: number;

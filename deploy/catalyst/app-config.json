@@ -1,0 +1,14 @@
+{
+  "name": "quizsentinel-api",
+  "type": "appsail",
+  "build_path": "../..",
+  "stack": "node22",
+  "command": "node apps/api/dist/main.js",
+  "catalyst_auth": false,
+  "memory": 512,
+  "env_variables": {
+    "NODE_ENV": "production",
+    "QS_PROVIDER_PROFILE": "postgres",
+    "QS_REALTIME_MODE": "delta_sync"
+  }
+}

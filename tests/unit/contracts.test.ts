@@ -5,6 +5,7 @@ import {
   AnswerEntitySchema,
   AnswerKeySchema,
   AnswerResponsePayloadSchema,
+  AnyRoleKeySchema,
   AppealCreateRequestSchema,
   AppealResolveRequestSchema,
   AssessmentEntitySchema,
@@ -18,6 +19,7 @@ import {
   BulkCreateQuestionsRequestSchema,
   CandidateAssignmentEntitySchema,
   CandidateQuestionDTOSchema,
+  CloneRoleRequestSchema,
   CodeRunRequestSchema,
   CodeRunResponseSchema,
   CodingSpecSchema,
@@ -27,9 +29,11 @@ import {
   CreateAssessmentRequestSchema,
   CreateAssignmentRequestSchema,
   CreateCategoryRequestSchema,
+  CreateCustomRoleRequestSchema,
   CreateOrgRequestSchema,
   CreateQuestionRequestSchema,
   CreateSectionRequestSchema,
+  CustomRoleKeySchema,
   DifficultySchema,
   ErrataAdjustmentRequestSchema,
   ErrataRuleTypeSchema,
@@ -54,6 +58,7 @@ import {
   MsqPartialCreditModeSchema,
   NavigationModeSchema,
   NotificationEntitySchema,
+  OrgAssignableRoleKeySchema,
   OrgBrandingThemeInputSchema,
   OrgStatusSchema,
   OrganizationEntitySchema,
@@ -65,6 +70,7 @@ import {
   PasswordForgotRequestSchema,
   PasswordResetRequestSchema,
   PermissionEntitySchema,
+  PermissionGrantSchema,
   PlanTierSchema,
   PresignUploadRequestSchema,
   ProblemDetailSchema,
@@ -118,9 +124,11 @@ import {
   SyncProctorEventItemSchema,
   SyncSessionRequestSchema,
   SyncSessionResponseSchema,
+  SystemRoleKeySchema,
   TimeExtensionRequestSchema,
   TimestampMsSchema,
   UpdateAssessmentRequestSchema,
+  UpdateCustomRoleRequestSchema,
   UpdateMemberRoleRequestSchema,
   UpdateOrgConfigRequestSchema,
   UpdateOrgRequestSchema,
@@ -151,11 +159,20 @@ const TS = 1740000000000;
 describe('contracts: roles and primitives', () => {
   it('validates role keys, resource types, and action types', () => {
     expect(ROLE_KEYS).toHaveLength(6);
-    expect(RESOURCE_TYPES).toHaveLength(16);
+    expect(RESOURCE_TYPES).toHaveLength(17);
     expect(ACTION_TYPES).toHaveLength(10);
 
     expect(RoleKeySchema.parse('ORG_ADMIN')).toBe('ORG_ADMIN');
+    expect(SystemRoleKeySchema.parse('INVIGILATOR')).toBe('INVIGILATOR');
     expect(() => RoleKeySchema.parse('SUPER_USER')).toThrow();
+    expect(CustomRoleKeySchema.parse('DEPT_PROCTOR')).toBe('DEPT_PROCTOR');
+    expect(() => CustomRoleKeySchema.parse('ORG_ADMIN')).toThrow();
+    expect(() => CustomRoleKeySchema.parse('bad-role')).toThrow();
+    expect(AnyRoleKeySchema.parse('DEPT_PROCTOR')).toBe('DEPT_PROCTOR');
+    expect(PermissionGrantSchema.parse({ resource: 'org_roles', action: 'manage' })).toEqual({
+      resource: 'org_roles',
+      action: 'manage',
+    });
 
     expect(MembershipStatusSchema.parse('active')).toBe('active');
     expect(OrgStatusSchema.parse('active')).toBe('active');
@@ -770,6 +787,27 @@ describe('contracts: API payloads', () => {
     expect(UpdateMemberRoleRequestSchema.parse({ membership_status: 'suspended' }).membership_status).toBe(
       'suspended',
     );
+    expect(OrgAssignableRoleKeySchema.parse('DEPT_PROCTOR')).toBe('DEPT_PROCTOR');
+    expect(() => OrgAssignableRoleKeySchema.parse('PLATFORM_SUPER_ADMIN')).toThrow();
+    expect(
+      CreateCustomRoleRequestSchema.parse({
+        role_key: 'DEPT_PROCTOR',
+        display_name: 'Department Proctor',
+        permissions: [{ resource: 'proctoring_telemetry', action: 'read' }],
+      }).description,
+    ).toBe('');
+    expect(
+      UpdateCustomRoleRequestSchema.parse({
+        display_name: 'Senior Proctor',
+        description: 'Reads telemetry',
+      }).display_name,
+    ).toBe('Senior Proctor');
+    expect(
+      CloneRoleRequestSchema.parse({
+        role_key: 'DEPT_GRADER',
+        display_name: 'Department Grader',
+      }).role_key,
+    ).toBe('DEPT_GRADER');
 
     expect(
       CreateCategoryRequestSchema.parse({

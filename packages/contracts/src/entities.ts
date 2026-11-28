@@ -22,11 +22,12 @@ import {
 } from './common.js';
 import {
   ActionTypeSchema,
+  AnyRoleKeySchema,
   MembershipStatusSchema,
   OrgStatusSchema,
+  PermissionGrantSchema,
   PlanTierSchema,
   ResourceTypeSchema,
-  RoleKeySchema,
 } from './roles.js';
 
 export const BrandingConfigSchema = z
@@ -99,10 +100,13 @@ export const RoleEntitySchema = z
   .object({
     id: UuidSchema,
     org_id: UuidSchema.nullable(),
-    role_key: RoleKeySchema,
+    role_key: AnyRoleKeySchema,
     display_name: z.string().min(1).max(100),
+    description: z.string().max(255).default(''),
     is_system_role: z.boolean(),
+    permissions: z.array(PermissionGrantSchema).default([]),
     created_at_ms: TimestampMsSchema,
+    updated_at_ms: TimestampMsSchema.default(0),
   })
   .strict();
 export type RoleEntity = z.infer<typeof RoleEntitySchema>;
@@ -132,7 +136,7 @@ export const OrganizationMembershipEntitySchema = z
     org_id: UuidSchema,
     user_id: UuidSchema,
     role_id: UuidSchema,
-    role_key: RoleKeySchema,
+    role_key: AnyRoleKeySchema,
     membership_status: MembershipStatusSchema,
     invite_token_hash: Sha256HexSchema.nullable(),
     invite_expires_at_ms: TimestampMsSchema.nullable(),
@@ -585,7 +589,7 @@ export const AuditLogEntitySchema = z
     id: UuidSchema,
     org_id: UuidSchema.nullable(),
     actor_user_id: UuidSchema.nullable(),
-    actor_role: RoleKeySchema.nullable(),
+    actor_role: AnyRoleKeySchema.nullable(),
     action: z.string().min(1).max(128),
     target_entity: z.string().min(1).max(64),
     target_id: z.string().min(1).max(128),

@@ -1,0 +1,121 @@
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../../apps/web/dist:/srv/web:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+    networks:
+      - qs_edge
+
+  api:
+    build:
+      context: ../..
+      dockerfile: deploy/docker-compose/Dockerfile.api
+    restart: unless-stopped
+    user: "10001:10001"
+    read_only: true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp
+    environment:
+      PORT: "8080"
+      QS_PROVIDER_PROFILE: "postgres"
+      DATABASE_URL: "postgres://quizsentinel:${POSTGRES_PASSWORD:-changeme}@postgres:5432/quizsentinel"
+      VALKEY_URL: "redis://valkey:6379"
+      S3_ENDPOINT: "http://seaweedfs:8333"
+      S3_BUCKET: "quizsentinel"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    networks:
+      - qs_edge
+      - qs_internal
+
+  worker:
+    build:
+      context: ../..
+      dockerfile: deploy/docker-compose/Dockerfile.worker
+    restart: unless-stopped
+    user: "10001:10001"
+    read_only: true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp
+    environment:
+      QS_PROVIDER_PROFILE: "postgres"
+      DATABASE_URL: "postgres://quizsentinel:${POSTGRES_PASSWORD:-changeme}@postgres:5432/quizsentinel"
+      VALKEY_URL: "redis://valkey:6379"
+      S3_ENDPOINT: "http://seaweedfs:8333"
+      S3_BUCKET: "quizsentinel"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    networks:
+      - qs_internal
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: "quizsentinel"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-changeme}"
+      POSTGRES_DB: "quizsentinel"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U quizsentinel -d quizsentinel"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - qs_internal
+
+  valkey:
+    image: valkey:8-alpine
+    restart: unless-stopped
+    command: ["valkey-server", "--appendonly", "yes"]
+    volumes:
+      - valkey_data:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - qs_internal
+
+  seaweedfs:
+    # Apache-2.0 S3-compatible object store
+    image: chrislusf/seaweedfs:latest
+    restart: unless-stopped
+    command: ["server", "-s3", "-s3.port=8333", "-dir=/data"]
+    volumes:
+      - seaweed_data:/data
+    networks:
+      - qs_internal
+
+networks:
+  qs_edge:
+  qs_internal:
+    internal: true
+
+volumes:
+  caddy_data:
+  caddy_config:
+  pg_data:
+  valkey_data:
+  seaweed_data:
