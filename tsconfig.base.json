@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": false,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "forceConsistentCasingInFileNames": true,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "baseUrl": ".",
+    "paths": {
+      "@quizsentinel/contracts": ["packages/contracts/src/index.ts"],
+      "@quizsentinel/ports": ["packages/ports/src/index.ts"],
+      "@quizsentinel/domain": ["packages/domain/src/index.ts"],
+      "@quizsentinel/application": ["packages/application/src/index.ts"],
+      "@quizsentinel/ui": ["packages/ui/src/index.ts"]
+    }
+  }
+}
