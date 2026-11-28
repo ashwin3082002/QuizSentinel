@@ -4,6 +4,7 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": false,
@@ -23,7 +24,10 @@
       "@quizsentinel/ports": ["packages/ports/src/index.ts"],
       "@quizsentinel/domain": ["packages/domain/src/index.ts"],
       "@quizsentinel/application": ["packages/application/src/index.ts"],
-      "@quizsentinel/ui": ["packages/ui/src/index.ts"]
+      "@quizsentinel/adapters": ["packages/adapters/src/index.ts"],
+      "@quizsentinel/ui": ["packages/ui/src/index.ts"],
+      "@quizsentinel/api": ["apps/api/src/index.ts"],
+      "@quizsentinel/worker": ["apps/worker/src/index.ts"]
     }
   }
 }

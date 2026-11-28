@@ -8,7 +8,10 @@ export default defineConfig({
       '@quizsentinel/ports': resolve(__dirname, 'packages/ports/src/index.ts'),
       '@quizsentinel/domain': resolve(__dirname, 'packages/domain/src/index.ts'),
       '@quizsentinel/application': resolve(__dirname, 'packages/application/src/index.ts'),
+      '@quizsentinel/adapters': resolve(__dirname, 'packages/adapters/src/index.ts'),
       '@quizsentinel/ui': resolve(__dirname, 'packages/ui/src/index.ts'),
+      '@quizsentinel/api': resolve(__dirname, 'apps/api/src/index.ts'),
+      '@quizsentinel/worker': resolve(__dirname, 'apps/worker/src/index.ts'),
     },
   },
   test: {
