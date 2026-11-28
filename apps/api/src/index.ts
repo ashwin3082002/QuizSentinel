@@ -1,0 +1,10 @@
+export { createApiApp } from './app.js';
+export * from './context.js';
+export * from './middleware.js';
+export { registerAssessmentRoutes } from './routes/assessments.js';
+export { registerAuthOrgsRolesRoutes } from './routes/auth-orgs-roles.js';
+export { registerConfigIntegrationsRoutes } from './routes/config-integrations.js';
+export { registerExamRuntimeRoutes } from './routes/exam-runtime.js';
+export { registerGradingAnalyticsRoutes } from './routes/grading-analytics.js';
+export { registerQuestionBankRoutes } from './routes/question-bank.js';
+export { registerSebProctoringRoutes } from './routes/seb-proctoring.js';

@@ -68,7 +68,7 @@ const ROLE_PERMISSIONS: RolePermissionMap = {
     exam_attempt: ['read'],
     proctoring_telemetry: ['read'],
     proctoring_control: ['execute'],
-    manual_grading: ['read', 'override'],
+    manual_grading: ['read', 'update', 'execute', 'override'],
     results: ['read', 'publish', 'export'],
     proctoring_appeal: ['read', 'resolve'],
     audit_logs: ['read', 'export'],

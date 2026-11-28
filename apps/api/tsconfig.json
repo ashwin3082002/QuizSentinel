@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "composite": true
+  },
+  "include": ["src"],
+  "references": [
+    { "path": "../../packages/contracts" },
+    { "path": "../../packages/ports" },
+    { "path": "../../packages/domain" },
+    { "path": "../../packages/adapters" },
+    { "path": "../worker" }
+  ]
+}
