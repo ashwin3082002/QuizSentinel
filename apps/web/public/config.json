@@ -1,0 +1,15 @@
+{
+  "appName": "QuizSentinel",
+  "apiBaseUrl": "/api/v1",
+  "wsBaseUrl": "/api/v1/ws",
+  "realtimeMode": "adaptive",
+  "sebMinVersions": {
+    "windows": "3.3.2",
+    "macos": "3.1.0",
+    "ios": "3.0.0"
+  },
+  "features": {
+    "publicSignup": true,
+    "examFocusZoomLevels": [100, 115, 130]
+  }
+}
